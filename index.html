@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymPro - Professional Gym Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="gym-logo">
+                <i class="fas fa-dumbbell"></i>
+            </div>
+            <h2>GymPro</h2>
+            <div class="loading-spinner"></div>
+            <p>Loading your fitness management solution...</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-dumbbell"></i>
+                <h1>GymPro</h1>
+                <span class="version">v2.0</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" onclick="showSection('home')" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#" onclick="showSection('features')" class="nav-link"><i class="fas fa-star"></i> Features</a></li>
+                <li><a href="#" onclick="showSection('login')" class="nav-link"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                <li><a href="#" onclick="showSection('search')" class="nav-link"><i class="fas fa-search"></i> Search</a></li>
+                <li><a href="#" onclick="showSection('contact')" class="nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+            <div class="nav-toggle" onclick="toggleMobileMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h2>Welcome to <span class="gradient-text">GymPro</span></h2>
+                        <p class="hero-subtitle">Your ultimate fitness management solution</p>
+                        <p class="hero-description">Streamline your gym operations with our comprehensive management system. Track members, manage packages, generate bills, and grow your fitness business.</p>
+                        <div class="hero-buttons">
+                            <button onclick="showSection('login')" class="btn-primary">
+                                <i class="fas fa-rocket"></i> Get Started
+                            </button>
+                            <button onclick="showSection('features')" class="btn-secondary">
+                                <i class="fas fa-play"></i> Learn More
+                            </button>
+                        </div>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number">500+</div>
+                            <div class="stat-label">Active Gyms</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">10K+</div>
+                            <div class="stat-label">Members Managed</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">99.9%</div>
+                            <div class="stat-label">Uptime</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="section">
+            <div class="features-container">
+                <div class="section-header">
+                    <h2>Powerful Features</h2>
+                    <p>Everything you need to manage your gym efficiently</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>Member Management</h3>
+                        <p>Complete member profiles with health tracking, payment history, and automated notifications.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <h3>Billing & Payments</h3>
+                        <p>Automated billing, payment tracking, and financial reporting with multiple payment options.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>Analytics Dashboard</h3>
+                        <p>Real-time insights into your gym's performance with detailed reports and analytics.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3>Mobile Responsive</h3>
+                        <p>Access your gym management system from any device, anywhere, anytime.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3>Secure & Reliable</h3>
+                        <p>Enterprise-grade security with automatic backups and 99.9% uptime guarantee.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <h3>Customizable</h3>
+                        <p>Flexible package management and customizable workflows to fit your gym's needs.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Login Section -->
+        <section id="login" class="section">
+            <div class="login-container">
+                <div class="login-header">
+                    <h2>Welcome Back</h2>
+                    <p>Sign in to your GymPro account</p>
+                </div>
+                <div class="role-toggle">
+                    <button id="admin-btn" class="role-btn active" onclick="setRole('admin')">
+                        <i class="fas fa-user-shield"></i> Admin
+                    </button>
+                    <button id="member-btn" class="role-btn" onclick="setRole('member')">
+                        <i class="fas fa-user"></i> Member
+                    </button>
+                </div>
+                <form id="login-form" class="login-form">
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" placeholder="Email Address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="Password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="remember-me">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-password">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+                <div id="login-message" class="login-message"></div>
+                <div class="demo-credentials">
+                    <h4>Demo Credentials:</h4>
+                    <p><strong>Admin:</strong> admin@gym.com / admin123</p>
+                    <p><strong>Member:</strong> member@gym.com / member123</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section id="search" class="section">
+            <div class="search-container">
+                <div class="search-header">
+                    <h2>Member Search</h2>
+                    <p>Find member information quickly and easily</p>
+                    <div class="search-tips">
+                        <p><i class="fas fa-lightbulb"></i> <strong>Search Tips:</strong> You can search by member name, email address, or phone number. Use the filter to narrow results by membership status.</p>
+                    </div>
+                </div>
+                <div class="search-form">
+                    <div class="search-input-group">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Enter member name, email, or phone number" onkeypress="handleSearchKeyPress(event)">
+                        <button onclick="searchMember()" class="search-btn">
+                            <i class="fas fa-search"></i> Search Members
+                        </button>
+                        <button onclick="clearSearch()" class="clear-btn" title="Clear search">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="search-filters">
+                        <select id="search-filter">
+                            <option value="all">All Members</option>
+                            <option value="active">Active Members</option>
+                            <option value="expired">Expired Members</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="search-results" class="search-results"></div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section">
+            <div class="contact-container">
+                <div class="section-header">
+                    <h2>Get in Touch</h2>
+                    <p>Have questions? We're here to help!</p>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="contact-details">
+                                <h4>Address</h4>
+                                <p>123 Fitness Street<br>Gym City, GC 12345</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="contact-details">
+                                <h4>Phone</h4>
+                                <p>+1 (555) 123-4567</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-details">
+                                <h4>Email</h4>
+                                <p>support@gympro.com</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="contact-details">
+                                <h4>Support Hours</h4>
+                                <p>Mon-Fri: 9AM-6PM<br>Sat-Sun: 10AM-4PM</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contact-form">
+                        <form id="contact-form">
+                            <div class="form-row">
+                                <div class="input-group">
+                                    <input type="text" placeholder="Your Name" required>
+                                </div>
+                                <div class="input-group">
+                                    <input type="email" placeholder="Your Email" required>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" placeholder="Subject" required>
+                            </div>
+                            <div class="input-group">
+                                <textarea placeholder="Your Message" rows="5" required></textarea>
+                            </div>
+                            <button type="submit" class="contact-btn">
+                                <i class="fas fa-paper-plane"></i> Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="dashboard-container"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-brand">
+                    <i class="fas fa-dumbbell"></i>
+                    <h3>GymPro</h3>
+                </div>
+                <p>Professional gym management made simple. Streamline your operations and grow your fitness business.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h4>Features</h4>
+                <ul>
+                    <li><a href="#">Member Management</a></li>
+                    <li><a href="#">Billing System</a></li>
+                    <li><a href="#">Analytics</a></li>
+                    <li><a href="#">Mobile App</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">System Status</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Careers</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 GymPro. All rights reserved. | Built with ❤️ for fitness professionals</p>
+        </div>
+    </footer>
+
+    <!-- Notification Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

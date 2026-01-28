@@ -1,0 +1,507 @@
+<div id="user-dashboard" class="dashboard">
+    <link rel="stylesheet" href="user_dashboard.css">
+    <div class="sidebar">
+        <h3>User Menu</h3>
+        <ul>
+            <li><a href="#" onclick="showUserSection('dashboard')" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#" onclick="showUserSection('profile')" class="nav-link"><i class="fas fa-user"></i> Profile</a></li>
+            <li><a href="#" onclick="showUserSection('billing')" class="nav-link"><i class="fas fa-credit-card"></i> Billing</a></li>
+            <li><a href="#" onclick="showUserSection('plans')" class="nav-link"><i class="fas fa-star"></i> Plans</a></li>
+            <li><a href="#" onclick="showUserSection('support')" class="nav-link"><i class="fas fa-headset"></i> Support</a></li>
+            <li><a href="#" onclick="logout()" class="nav-link logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <!-- Dashboard Overview -->
+        <div id="dashboard-section" class="user-section">
+            <h2>Welcome Back, Member!</h2>
+            <div class="user-dashboard-grid">
+                <div class="profile-overview-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="profile-info">
+                            <h3 id="user-name">John Doe</h3>
+                            <p id="user-email">john@example.com</p>
+                            <span id="user-plan-badge" class="plan-badge premium">Premium Member</span>
+                        </div>
+                    </div>
+                    <div class="membership-status">
+                        <div class="status-item">
+                            <span class="status-label">Membership Status</span>
+                            <span id="membership-status" class="status-value active">Active</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Expires On</span>
+                            <span id="expiry-date" class="status-value">Dec 31, 2024</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Days Remaining</span>
+                            <span id="days-remaining" class="status-value">45 days</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-stats-card">
+                    <h3>Your Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-number">24</span>
+                                <span class="stat-label">Days Active</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-dumbbell"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-number">18</span>
+                                <span class="stat-label">Workouts</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-number">2,450</span>
+                                <span class="stat-label">Calories Burned</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-number">36</span>
+                                <span class="stat-label">Hours Trained</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-activity-card">
+                    <h3>Recent Activity</h3>
+                    <div class="activity-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-icon">
+                                <i class="fas fa-dumbbell"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h4>Strength Training</h4>
+                                <p>Completed 45-minute session</p>
+                                <span class="timeline-time">2 hours ago</span>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">
+                                <i class="fas fa-running"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h4>Cardio Workout</h4>
+                                <p>30 minutes on treadmill</p>
+                                <span class="timeline-time">Yesterday</span>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h4>Payment Processed</h4>
+                                <p>Monthly membership fee</p>
+                                <span class="timeline-time">3 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="notifications-card">
+                    <h3>Notifications</h3>
+                    <div class="notifications-list">
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>Membership Renewal Reminder</h4>
+                                <p>Your membership expires in 45 days</p>
+                                <span class="notification-time">1 hour ago</span>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>New Class Available</h4>
+                                <p>Yoga class added to schedule</p>
+                                <span class="notification-time">1 day ago</span>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>Special Offer</h4>
+                                <p>20% off on personal training</p>
+                                <span class="notification-time">2 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile-section" class="user-section">
+            <h2>My Profile</h2>
+            <div class="profile-container">
+                <div class="profile-form-card">
+                    <h3>Personal Information</h3>
+                    <form id="profile-form" class="profile-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="profile-name" value="John Doe" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" id="profile-email" value="john@example.com" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" id="profile-phone" value="+1 (555) 123-4567" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" id="profile-dob" value="1990-01-15" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea id="profile-address" class="form-input" rows="3">123 Main Street, City, State 12345</textarea>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Emergency Contact Name</label>
+                                <input type="text" id="emergency-name" value="Jane Doe" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Emergency Contact Phone</label>
+                                <input type="tel" id="emergency-phone" value="+1 (555) 987-6543" class="form-input">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="save-profile-btn">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <button type="button" onclick="changePassword()" class="change-password-btn">
+                                <i class="fas fa-key"></i> Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="membership-details-card">
+                    <h3>Membership Details</h3>
+                    <div class="membership-info">
+                        <div class="membership-item">
+                            <span class="item-label">Current Plan</span>
+                            <span class="item-value">Premium</span>
+                        </div>
+                        <div class="membership-item">
+                            <span class="item-label">Duration</span>
+                            <span class="item-value">12 Months</span>
+                        </div>
+                        <div class="membership-item">
+                            <span class="item-label">Start Date</span>
+                            <span class="item-value">Jan 1, 2024</span>
+                        </div>
+                        <div class="membership-item">
+                            <span class="item-label">Expiry Date</span>
+                            <span class="item-value">Dec 31, 2024</span>
+                        </div>
+                        <div class="membership-item">
+                            <span class="item-label">Amount Paid</span>
+                            <span class="item-value">₹12,000</span>
+                        </div>
+                        <div class="membership-item">
+                            <span class="item-label">Status</span>
+                            <span class="item-value status active">Active</span>
+                        </div>
+                    </div>
+                    <div class="membership-actions">
+                        <button onclick="showUserSection('plans')" class="upgrade-btn">
+                            <i class="fas fa-arrow-up"></i> Upgrade Plan
+                        </button>
+                        <button onclick="renewMembership()" class="renew-btn">
+                            <i class="fas fa-refresh"></i> Renew Membership
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Section -->
+        <div id="billing-section" class="user-section">
+            <h2>Billing & Payments</h2>
+            <div class="billing-container">
+                <div class="payment-summary-card">
+                    <h3>Payment Summary</h3>
+                    <div class="payment-stats">
+                        <div class="payment-stat">
+                            <span class="stat-label">Total Paid</span>
+                            <span class="stat-amount">₹12,000</span>
+                        </div>
+                        <div class="payment-stat">
+                            <span class="stat-label">Next Payment</span>
+                            <span class="stat-amount">₹1,000</span>
+                        </div>
+                        <div class="payment-stat">
+                            <span class="stat-label">Due Date</span>
+                            <span class="stat-date">Jan 1, 2025</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="payment-history-card">
+                    <h3>Payment History</h3>
+                    <div class="payment-history">
+                        <div class="payment-item">
+                            <div class="payment-info">
+                                <h4>Annual Membership - Premium</h4>
+                                <p>Payment ID: #PAY-2024-001</p>
+                            </div>
+                            <div class="payment-details">
+                                <span class="payment-amount">₹12,000</span>
+                                <span class="payment-date">Jan 1, 2024</span>
+                                <span class="payment-status paid">Paid</span>
+                            </div>
+                        </div>
+                        <div class="payment-item">
+                            <div class="payment-info">
+                                <h4>Personal Training Session</h4>
+                                <p>Payment ID: #PAY-2024-002</p>
+                            </div>
+                            <div class="payment-details">
+                                <span class="payment-amount">₹2,000</span>
+                                <span class="payment-date">Feb 15, 2024</span>
+                                <span class="payment-status paid">Paid</span>
+                            </div>
+                        </div>
+                        <div class="payment-item">
+                            <div class="payment-info">
+                                <h4>Nutrition Consultation</h4>
+                                <p>Payment ID: #PAY-2024-003</p>
+                            </div>
+                            <div class="payment-details">
+                                <span class="payment-amount">₹1,500</span>
+                                <span class="payment-date">Mar 10, 2024</span>
+                                <span class="payment-status paid">Paid</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plans Section -->
+        <div id="plans-section" class="user-section">
+            <h2>Membership Plans</h2>
+            <div class="plans-container">
+                <div class="current-plan-card">
+                    <h3>Your Current Plan</h3>
+                    <div class="current-plan-info">
+                        <div class="plan-badge premium">Premium</div>
+                        <div class="plan-details">
+                            <h4>Premium Membership</h4>
+                            <p>Full access to all gym facilities, group classes, and premium amenities</p>
+                            <div class="plan-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Unlimited gym access</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>All group classes included</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Personal trainer consultation</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Nutrition guidance</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="available-plans-card">
+                    <h3>Available Plans</h3>
+                    <div class="plans-grid">
+                        <div class="plan-card basic">
+                            <div class="plan-header">
+                                <h4>Basic</h4>
+                                <div class="plan-price">₹800<span>/month</span></div>
+                            </div>
+                            <div class="plan-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Gym access during off-peak hours</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Basic equipment access</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-times"></i>
+                                    <span>Group classes</span>
+                                </div>
+                            </div>
+                            <button class="select-plan-btn">Select Plan</button>
+                        </div>
+                        
+                        <div class="plan-card premium current">
+                            <div class="plan-header">
+                                <h4>Premium</h4>
+                                <div class="plan-price">₹1,200<span>/month</span></div>
+                                <div class="current-badge">Current Plan</div>
+                            </div>
+                            <div class="plan-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>24/7 gym access</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>All equipment access</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Group classes included</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Personal trainer consultation</span>
+                                </div>
+                            </div>
+                            <button class="select-plan-btn current" disabled>Current Plan</button>
+                        </div>
+                        
+                        <div class="plan-card vip">
+                            <div class="plan-header">
+                                <h4>VIP</h4>
+                                <div class="plan-price">₹2,000<span>/month</span></div>
+                            </div>
+                            <div class="plan-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>All Premium features</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Dedicated personal trainer</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Nutrition meal planning</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check"></i>
+                                    <span>Priority booking</span>
+                                </div>
+                            </div>
+                            <button class="select-plan-btn upgrade">Upgrade</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support Section -->
+        <div id="support-section" class="user-section">
+            <h2>Support & Help</h2>
+            <div class="support-container">
+                <div class="support-options-card">
+                    <h3>How can we help you?</h3>
+                    <div class="support-options">
+                        <div class="support-option">
+                            <div class="support-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="support-content">
+                                <h4>Live Chat</h4>
+                                <p>Chat with our support team</p>
+                                <button class="support-btn">Start Chat</button>
+                            </div>
+                        </div>
+                        <div class="support-option">
+                            <div class="support-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="support-content">
+                                <h4>Email Support</h4>
+                                <p>Send us an email</p>
+                                <button class="support-btn">Send Email</button>
+                            </div>
+                        </div>
+                        <div class="support-option">
+                            <div class="support-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="support-content">
+                                <h4>Phone Support</h4>
+                                <p>Call us directly</p>
+                                <button class="support-btn">Call Now</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="faq-card">
+                    <h3>Frequently Asked Questions</h3>
+                    <div class="faq-list">
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <h4>How do I change my membership plan?</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>You can change your membership plan by visiting the Plans section in your dashboard or contacting our support team.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <h4>What are the gym operating hours?</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Our gym is open 24/7 for Premium and VIP members. Basic members have access during off-peak hours (6 AM - 10 AM and 2 PM - 6 PM).</p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question" onclick="toggleFAQ(this)">
+                                <h4>How do I cancel my membership?</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>You can request membership cancellation by contacting our support team. Please note that cancellations require 30 days notice.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,491 @@
+<div id="admin-dashboard" class="dashboard">
+    <link rel="stylesheet" href="admin_dashboard.css">
+    <div class="sidebar">
+        <h3>Admin Menu</h3>
+        <ul>
+            <li><a href="#" onclick="showAdminSection('dashboard')" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#" onclick="showAdminSection('package')" class="nav-link"><i class="fas fa-box"></i> Package Management</a></li>
+            <li><a href="#" onclick="showAdminSection('add-member')" class="nav-link"><i class="fas fa-user-plus"></i> Add Member</a></li>
+            <li><a href="#" onclick="showAdminSection('member-list')" class="nav-link"><i class="fas fa-users"></i> Member List</a></li>
+            <li><a href="#" onclick="showAdminSection('reports')" class="nav-link"><i class="fas fa-chart-bar"></i> Reports</a></li>
+            <li><a href="#" onclick="showAdminSection('settings')" class="nav-link"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="#" onclick="logout()" class="nav-link logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </div>
+    <div class="main-content">
+        <!-- Dashboard Overview Section -->
+        <div id="dashboard-section" class="admin-section">
+            <h2>Dashboard Overview</h2>
+            <div class="dashboard-widgets">
+                <div class="widget-row">
+                    <div class="widget-card revenue">
+                        <div class="widget-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="widget-content">
+                            <h3 id="total-revenue">₹0</h3>
+                            <p>Total Revenue</p>
+                            <span class="widget-trend positive">+12% from last month</span>
+                        </div>
+                    </div>
+                    <div class="widget-card members">
+                        <div class="widget-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="widget-content">
+                            <h3 id="widget-total-members">0</h3>
+                            <p>Total Members</p>
+                            <span class="widget-trend positive">+5 new this week</span>
+                        </div>
+                    </div>
+                    <div class="widget-card active">
+                        <div class="widget-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="widget-content">
+                            <h3 id="widget-active-members">0</h3>
+                            <p>Active Members</p>
+                            <span class="widget-trend neutral">Same as last week</span>
+                        </div>
+                    </div>
+                    <div class="widget-card expired">
+                        <div class="widget-icon">
+                            <i class="fas fa-user-times"></i>
+                        </div>
+                        <div class="widget-content">
+                            <h3 id="widget-expired-members">0</h3>
+                            <p>Expired Members</p>
+                            <span class="widget-trend negative">Needs attention</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="widget-row">
+                    <div class="chart-widget">
+                        <h3>Revenue Trend</h3>
+                        <div class="chart-container">
+                            <canvas id="revenue-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-widget">
+                        <h3>Member Growth</h3>
+                        <div class="chart-container">
+                            <canvas id="member-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="widget-row">
+                    <div class="activity-widget">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-list" id="recent-activity">
+                            <!-- Activity items will be populated here -->
+                        </div>
+                    </div>
+                    <div class="quick-actions-widget">
+                        <h3>Quick Actions</h3>
+                        <div class="quick-actions-grid">
+                            <button onclick="showAdminSection('add-member')" class="quick-action-btn">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Add Member</span>
+                            </button>
+                            <button onclick="showAdminSection('package')" class="quick-action-btn">
+                                <i class="fas fa-box"></i>
+                                <span>Manage Packages</span>
+                            </button>
+                            <button onclick="generateReport()" class="quick-action-btn">
+                                <i class="fas fa-file-alt"></i>
+                                <span>Generate Report</span>
+                            </button>
+                            <button onclick="exportMembersList()" class="quick-action-btn">
+                                <i class="fas fa-download"></i>
+                                <span>Export Data</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Package Management Section -->
+        <div id="package-section" class="admin-section">
+            <h2>Package Management</h2>
+            <div class="package-form">
+                <h3>Add/Edit Package</h3>
+                <form id="package-form">
+                    <input type="text" id="package-name" placeholder="Package Name (e.g., Basic, Premium, VIP)" required>
+                    <textarea id="package-description" placeholder="Package Description" rows="3"></textarea>
+                    <div class="pricing-grid">
+                        <div class="pricing-item">
+                            <label>1 Month Price (₹)</label>
+                            <input type="number" id="price-1month" placeholder="1000" required>
+                        </div>
+                        <div class="pricing-item">
+                            <label>3 Months Price (₹)</label>
+                            <input type="number" id="price-3month" placeholder="2800" required>
+                        </div>
+                        <div class="pricing-item">
+                            <label>6 Months Price (₹)</label>
+                            <input type="number" id="price-6month" placeholder="5400" required>
+                        </div>
+                        <div class="pricing-item">
+                            <label>12 Months Price (₹)</label>
+                            <input type="number" id="price-12month" placeholder="10000" required>
+                        </div>
+                    </div>
+                    <div class="package-features">
+                        <label>Package Features (one per line)</label>
+                        <textarea id="package-features" placeholder="Access to gym equipment&#10;Personal trainer consultation&#10;Nutrition guidance" rows="4"></textarea>
+                    </div>
+                    <button type="submit">Save Package</button>
+                </form>
+            </div>
+            <div class="packages-list">
+                <h3>Current Packages</h3>
+                <div id="packages-container"></div>
+            </div>
+        </div>
+        <div id="add-member-section" class="admin-section">
+            <h2>Add Member</h2>
+            <form id="add-member-form">
+                <div class="form-row">
+                    <label>Name</label>
+                    <input type="text" id="member-name" placeholder="Full Name" required>
+                </div>
+                <div class="form-row">
+                    <label>Email</label>
+                    <input type="email" id="member-email" placeholder="Email" required>
+                </div>
+                <div class="form-row">
+                    <label>Phone no.</label>
+                    <input type="tel" id="member-phone" placeholder="Phone Number" required>
+                </div>
+                <div class="form-row">
+                    <label>Date of Birth</label>
+                    <input type="date" id="member-dob" placeholder="Date of Birth" required>
+                </div>
+                <div class="form-row">
+                    <label>Gender</label>
+                    <select id="Gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>Plan type</label>
+                    <select id="Select" required>
+                        <option value="">Select Plan</option>
+                        <option value="Basic">Basic</option>
+                        <option value="Premium">Premium</option>
+                        <option value="VIP">VIP</option>
+                </div>                
+                </div>
+                <div class="form-row">
+                    <label>Joining Date</label>
+                    <input type="date" id="member-joining-date" placeholder="Start Date" required>
+                </div>
+                <div class="form-row">
+                    <label>Duration</label>
+                    <select id="Select" required>
+                        <option value="">Select Plan</option>
+                        <option value="1 month">1 month</option>
+                        <option value="2 month">3 months</option>
+                        <option value="3 month">6 month</option>
+                        <option value="4 month">12 month</option>
+                </div>
+                
+                <div class="form-row">
+                    <label>Emergency Contact</label>
+                    <input type="text" id="member-emergency-contact" placeholder="Emergency Contact" required>
+                </div>
+                <div class="form-row">
+                    <textarea id="member-address" placeholder="Address" rows="2"></textarea>
+                    <textarea id="member-medical-notes" placeholder="Medical Notes (Optional)" rows="2"></textarea>
+                </div>
+                <div id="selected-plan-price" class="price-display"></div>
+                <button type="submit">Add Member</button>
+            </form>
+        </div>
+        <div id="member-list-section" class="admin-section">
+            <div class="section-header">
+                <h2>Members List</h2>
+                <div class="header-actions">
+                    <button onclick="exportMembersList()" class="action-btn">Export CSV</button>
+                    <button onclick="importList()" class="action-btn">Import List</button>
+                    <input type="text" id="member-search" placeholder="Search members..." onkeyup="filterMembers()">
+                </div>
+            </div>
+            <div class="members-stats">
+                <div class="stat-card">
+                    <h4>Total Members</h4>
+                    <span id="total-members">0</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Members</h4>
+                    <span id="active-members">0</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Expired Members</h4>
+                    <span id="expired-members">0</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Monthly Revenue</h4>
+                    <span id="monthly-revenue">₹0</span>
+                </div>
+            </div>
+            <table id="members-table">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Plan</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th>Expiry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="members-list">
+                </tbody>
+            </table>
+        <!-- Reports Section -->
+        <div id="reports-section" class="admin-section">
+            <h2>Reports & Analytics</h2>
+            <div class="reports-container">
+                <div class="report-filters">
+                    <div class="filter-group">
+                        <label>Date Range:</label>
+                        <select id="date-range">
+                            <option value="7">Last 7 days</option>
+                            <option value="30">Last 30 days</option>
+                            <option value="90">Last 3 months</option>
+                            <option value="365">Last year</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Report Type:</label>
+                        <select id="report-type">
+                            <option value="revenue">Revenue Report</option>
+                            <option value="members">Member Report</option>
+                            <option value="packages">Package Report</option>
+                            <option value="attendance">Attendance Report</option>
+                        </select>
+                    </div>
+                    <button onclick="generateCustomReport()" class="generate-report-btn">
+                        <i class="fas fa-chart-line"></i> Generate Report
+                    </button>
+                </div>
+                
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h3>Financial Summary</h3>
+                        <div class="report-content">
+                            <div class="financial-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Total Revenue</span>
+                                    <span class="stat-value">₹1,25,000</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Monthly Average</span>
+                                    <span class="stat-value">₹25,000</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Outstanding Dues</span>
+                                    <span class="stat-value">₹5,000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>Member Analytics</h3>
+                        <div class="report-content">
+                            <div class="member-breakdown">
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Basic Plan</span>
+                                    <div class="breakdown-bar">
+                                        <div class="bar-fill" style="width: 40%"></div>
+                                    </div>
+                                    <span class="breakdown-value">40%</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">Premium Plan</span>
+                                    <div class="breakdown-bar">
+                                        <div class="bar-fill" style="width: 35%"></div>
+                                    </div>
+                                    <span class="breakdown-value">35%</span>
+                                </div>
+                                <div class="breakdown-item">
+                                    <span class="breakdown-label">VIP Plan</span>
+                                    <div class="breakdown-bar">
+                                        <div class="bar-fill" style="width: 25%"></div>
+                                    </div>
+                                    <span class="breakdown-value">25%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="admin-section">
+            <h2>System Settings</h2>
+            <div class="settings-container">
+                <div class="settings-tabs">
+                    <button class="settings-tab active" onclick="showSettingsTab('general')">
+                        <i class="fas fa-cog"></i> General
+                    </button>
+                    <button class="settings-tab" onclick="showSettingsTab('notifications')">
+                        <i class="fas fa-bell"></i> Notifications
+                    </button>
+                    <button class="settings-tab" onclick="showSettingsTab('security')">
+                        <i class="fas fa-shield-alt"></i> Security
+                    </button>
+                    <button class="settings-tab" onclick="showSettingsTab('backup')">
+                        <i class="fas fa-database"></i> Backup
+                    </button>
+                </div>
+                
+                <div class="settings-content">
+                    <div id="general-settings" class="settings-panel active">
+                        <h3>General Settings</h3>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label>Gym Name</label>
+                                <input type="text" value="GymPro Fitness Center" class="settings-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Email</label>
+                                <input type="email" value="admin@gympro.com" class="settings-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" value="+1 (555) 123-4567" class="settings-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Address</label>
+                                <textarea class="settings-input" rows="3">123 Fitness Street, Gym City, GC 12345</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Business Hours</label>
+                                <input type="text" value="Mon-Fri: 6AM-10PM, Sat-Sun: 8AM-8PM" class="settings-input">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="notifications-settings" class="settings-panel">
+                        <h3>Notification Settings</h3>
+                        <div class="settings-form">
+                            <div class="toggle-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                    Email notifications for new members
+                                </label>
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                    SMS alerts for membership expiry
+                                </label>
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                    Daily revenue reports
+                                </label>
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                    System maintenance alerts
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="security-settings" class="settings-panel">
+                        <h3>Security Settings</h3>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label>Current Password</label>
+                                <input type="password" class="settings-input">
+                            </div>
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" class="settings-input">
+                            </div>
+                            <div class="form-group">
+                                <label>Confirm New Password</label>
+                                <input type="password" class="settings-input">
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                    Two-factor authentication
+                                </label>
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                    Login attempt notifications
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="backup-settings" class="settings-panel">
+                        <h3>Backup & Data</h3>
+                        <div class="settings-form">
+                            <div class="backup-info">
+                                <div class="backup-status">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Last backup: Today at 3:00 AM</span>
+                                </div>
+                                <div class="backup-actions">
+                                    <button class="backup-btn" onclick="createBackup()">
+                                        <i class="fas fa-download"></i> Create Backup Now
+                                    </button>
+                                    <button class="backup-btn secondary" onclick="restoreBackup()">
+                                        <i class="fas fa-upload"></i> Restore Backup
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle-label">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                    Automatic daily backups
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label>Backup Retention (days)</label>
+                                <input type="number" value="30" class="settings-input">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-actions">
+                    <button onclick="saveSettings()" class="save-settings-btn">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                    <button onclick="resetSettings()" class="reset-settings-btn">
+                        <i class="fas fa-undo"></i> Reset to Default
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
