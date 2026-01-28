@@ -40,44 +40,6 @@ GymPro is a comprehensive web-based application designed to streamline the manag
 *   **Backend/Database:** Firebase (Firestore)
 *   **Authentication:** Firebase Auth (with demo credentials for testing)
 
-## Getting Started
-
-### Prerequisites
-*   A modern web browser (Chrome, Firefox, Edge).
-*   An active internet connection (required for Firebase connectivity).
-
-### Installation
-
-1.  **Clone the repository:**
-    ```bash
-    git clone <repository-url>
-    ```
-
-2.  **Navigate to the project directory:**
-    ```bash
-    cd GYM-management-system
-    ```
-
-3.  **Firebase Configuration:**
-    *   The project comes with a placeholder Firebase configuration in `script.js`.
-    *   To use your own database, create a project at Firebase Console.
-    *   Create a Firestore database and enable Authentication.
-    *   Replace the `firebaseConfig` object in `script.js` with your own credentials:
-        ```javascript
-        const firebaseConfig = {
-          apiKey: "YOUR_API_KEY",
-          authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-          projectId: "YOUR_PROJECT_ID",
-          storageBucket: "YOUR_PROJECT_ID.appspot.com",
-          messagingSenderId: "YOUR_SENDER_ID",
-          appId: "YOUR_APP_ID"
-        };
-        ```
-
-4.  **Run the Application:**
-    *   Open `index.html` in your browser.
-    *   For the best experience, use a local development server (e.g., Live Server in VS Code).
-
 ## Usage
 
 ### Default Demo Credentials
@@ -92,4 +54,5 @@ The application includes hardcoded demo credentials for testing purposes:
 ### Keyboard Shortcuts
 *   `Ctrl/Cmd + K`: Open Search
 *   `Escape`: Close Mobile Menu
+
 
