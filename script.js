@@ -134,14 +134,18 @@ function upsertStoredMemberProfile(member) {
     const normalizedEmail = normalizeEmail(member.email);
     if (!normalizedEmail) return;
 
+    const startDate = toDate(member.startDate);
+    const expiryDate = toDate(member.expiryDate);
+    const lastPayment = toDate(member.lastPayment);
+
     const profiles = getStoredMemberProfiles();
     const nextProfile = {
         ...member,
         email: normalizedEmail,
         planAmounts: member.planAmounts || { ...DEFAULT_PLAN_AMOUNTS },
-        startDate: member.startDate ? new Date(member.startDate).toISOString() : null,
-        expiryDate: member.expiryDate ? new Date(member.expiryDate).toISOString() : null,
-        lastPayment: member.lastPayment ? new Date(member.lastPayment).toISOString() : null
+        startDate: startDate ? startDate.toISOString() : null,
+        expiryDate: expiryDate ? expiryDate.toISOString() : null,
+        lastPayment: lastPayment ? lastPayment.toISOString() : null
     };
 
     const existingIndex = profiles.findIndex((item) => normalizeEmail(item.email) === normalizedEmail);
@@ -488,7 +492,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const cancelRegisterBtn = document.getElementById('cancel-register-btn');
 
     if (showRegisterBtn) {
-        showRegisterBtn.addEventListener('click', () => toggleRegistrationMode(true));
+        showRegisterBtn.addEventListener('click', () => {
+            setRole('member');
+            toggleRegistrationMode(true);
+        });
     }
 
     if (cancelRegisterBtn) {
@@ -2322,3 +2329,6 @@ window.editPackage = editPackage;
 window.viewMemberDetails = viewMemberDetails;
 window.handleSearchKeyPress = handleSearchKeyPress;
 window.clearSearch = clearSearch;
+window.showUserSection = showUserSection;
+window.toggleFAQ = toggleFAQ;
+window.toggleRegistrationMode = toggleRegistrationMode;
