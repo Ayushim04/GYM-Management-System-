@@ -176,6 +176,42 @@
                     </button>
                 </form>
                 <div id="login-message" class="login-message"></div>
+                <div id="auth-switch" class="auth-switch">
+                    <span>New member to GymPro?</span>
+                    <button type="button" id="show-register-btn" class="switch-auth-btn">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </div>
+                <form id="register-form" class="register-form">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="register-name" placeholder="Full Name" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="register-email" placeholder="Email Address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" id="register-phone" placeholder="Phone Number" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="register-password" placeholder="Password (min 6 characters)" minlength="6" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-check-circle"></i>
+                        <input type="password" id="register-confirm-password" placeholder="Confirm Password" minlength="6" required>
+                    </div>
+                    <div class="register-actions">
+                        <button type="submit" class="register-btn">
+                            <i class="fas fa-user-check"></i> Register
+                        </button>
+                        <button type="button" id="cancel-register-btn" class="cancel-register-btn">
+                            <i class="fas fa-arrow-left"></i> Back to Login
+                        </button>
+                    </div>
+                </form>
                 <div class="demo-credentials">
                     <h4>Demo Credentials:</h4>
                     <p><strong>Admin:</strong> admin@gym.com / admin123</p>

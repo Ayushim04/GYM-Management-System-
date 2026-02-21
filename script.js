@@ -17,6 +17,314 @@ const auth = firebase.auth();
 // Global variables
 let currentUser = null;
 let currentRole = 'admin';
+const AUTH_STORAGE_KEY = 'gymProMemberCredentials';
+const MEMBER_PROFILE_STORAGE_KEY = 'gymProMemberProfiles';
+const DEMO_ADMIN_CREDENTIALS = Object.freeze({
+    email: 'admin@gym.com',
+    password: 'admin123'
+});
+const DEMO_MEMBER_PROFILE = Object.freeze({
+    name: 'Demo Member',
+    email: 'member@gym.com',
+    phone: '+1 (555) 010-1000',
+    password: 'member123',
+    plan: 'Premium',
+    duration: '12month',
+    status: 'active'
+});
+const DEFAULT_PLAN_AMOUNTS = Object.freeze({
+    '1month': 1000,
+    '3month': 2700,
+    '6month': 5000,
+    '12month': 9000
+});
+
+function normalizeEmail(email = '') {
+    return String(email).trim().toLowerCase();
+}
+
+function toDate(value) {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    if (typeof value.toDate === 'function') {
+        try {
+            return value.toDate();
+        } catch (error) {
+            return null;
+        }
+    }
+
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function formatDisplayDate(value) {
+    const date = toDate(value);
+    return date ? date.toLocaleDateString() : 'N/A';
+}
+
+function getDaysRemainingText(expiryDate) {
+    const date = toDate(expiryDate);
+    if (!date) return 'N/A';
+
+    const now = new Date();
+    const diff = date.getTime() - now.getTime();
+    const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+    if (days < 0) return 'Expired';
+    return `${days} day${days === 1 ? '' : 's'}`;
+}
+
+function getStoredArray(key) {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveStoredArray(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function getStoredMemberCredentials() {
+    return getStoredArray(AUTH_STORAGE_KEY);
+}
+
+function saveStoredMemberCredentials(credentials) {
+    saveStoredArray(AUTH_STORAGE_KEY, credentials);
+}
+
+function upsertStoredMemberCredential(member) {
+    const normalizedEmail = normalizeEmail(member.email);
+    if (!normalizedEmail || !member.password) return;
+
+    const credentials = getStoredMemberCredentials();
+    const nextCredential = {
+        name: member.name || 'Member',
+        email: normalizedEmail,
+        phone: member.phone || '',
+        password: member.password
+    };
+
+    const existingIndex = credentials.findIndex((item) => normalizeEmail(item.email) === normalizedEmail);
+    if (existingIndex >= 0) {
+        credentials[existingIndex] = { ...credentials[existingIndex], ...nextCredential };
+    } else {
+        credentials.push(nextCredential);
+    }
+
+    saveStoredMemberCredentials(credentials);
+}
+
+function getStoredMemberByEmail(email) {
+    const normalizedEmail = normalizeEmail(email);
+    return getStoredMemberCredentials().find((item) => normalizeEmail(item.email) === normalizedEmail) || null;
+}
+
+function getStoredMemberProfiles() {
+    return getStoredArray(MEMBER_PROFILE_STORAGE_KEY);
+}
+
+function saveStoredMemberProfiles(profiles) {
+    saveStoredArray(MEMBER_PROFILE_STORAGE_KEY, profiles);
+}
+
+function upsertStoredMemberProfile(member) {
+    const normalizedEmail = normalizeEmail(member.email);
+    if (!normalizedEmail) return;
+
+    const profiles = getStoredMemberProfiles();
+    const nextProfile = {
+        ...member,
+        email: normalizedEmail,
+        planAmounts: member.planAmounts || { ...DEFAULT_PLAN_AMOUNTS },
+        startDate: member.startDate ? new Date(member.startDate).toISOString() : null,
+        expiryDate: member.expiryDate ? new Date(member.expiryDate).toISOString() : null,
+        lastPayment: member.lastPayment ? new Date(member.lastPayment).toISOString() : null
+    };
+
+    const existingIndex = profiles.findIndex((item) => normalizeEmail(item.email) === normalizedEmail);
+    if (existingIndex >= 0) {
+        profiles[existingIndex] = { ...profiles[existingIndex], ...nextProfile };
+    } else {
+        profiles.push(nextProfile);
+    }
+
+    saveStoredMemberProfiles(profiles);
+}
+
+function getStoredMemberProfileByEmail(email) {
+    const normalizedEmail = normalizeEmail(email);
+    return getStoredMemberProfiles().find((item) => normalizeEmail(item.email) === normalizedEmail) || null;
+}
+
+function ensureDemoMemberSeeded() {
+    upsertStoredMemberCredential(DEMO_MEMBER_PROFILE);
+
+    const startDate = new Date();
+    startDate.setMonth(startDate.getMonth() - 1);
+    const expiryDate = new Date();
+    expiryDate.setMonth(expiryDate.getMonth() + 11);
+
+    upsertStoredMemberProfile({
+        ...DEMO_MEMBER_PROFILE,
+        startDate,
+        expiryDate,
+        planAmounts: { ...DEFAULT_PLAN_AMOUNTS },
+        lastPayment: new Date()
+    });
+}
+
+function buildRegisteredMemberData({ name, email, phone, password }) {
+    const startDate = new Date();
+    const expiryDate = new Date(startDate);
+    expiryDate.setMonth(expiryDate.getMonth() + 1);
+
+    return {
+        name: name.trim(),
+        email: normalizeEmail(email),
+        phone: phone.trim(),
+        dob: '',
+        address: '',
+        emergencyContact: '',
+        medicalNotes: '',
+        password,
+        plan: 'Basic',
+        planId: 'self-registered-basic',
+        duration: '1month',
+        price: 0,
+        startDate,
+        expiryDate,
+        status: 'active',
+        createdAt: new Date(),
+        lastPayment: new Date(),
+        planAmounts: { ...DEFAULT_PLAN_AMOUNTS }
+    };
+}
+
+async function findMemberByEmail(email) {
+    const normalizedEmail = normalizeEmail(email);
+    if (!normalizedEmail) return null;
+
+    try {
+        const querySnapshot = await db.collection('members')
+            .where('email', '==', normalizedEmail)
+            .limit(1)
+            .get();
+
+        if (!querySnapshot.empty) {
+            const docSnap = querySnapshot.docs[0];
+            return { id: docSnap.id, ...docSnap.data(), email: normalizedEmail };
+        }
+    } catch (error) {
+        logAction(`Member lookup fallback used: ${error.message}`, 'warning');
+    }
+
+    return null;
+}
+
+async function getMemberProfile(email) {
+    const firebaseMember = await findMemberByEmail(email);
+    if (firebaseMember) return firebaseMember;
+    return getStoredMemberProfileByEmail(email);
+}
+
+async function memberAccountExists(email) {
+    const normalizedEmail = normalizeEmail(email);
+    if (!normalizedEmail) return false;
+
+    if (normalizedEmail === DEMO_ADMIN_CREDENTIALS.email) return true;
+    if (normalizedEmail === normalizeEmail(DEMO_MEMBER_PROFILE.email)) return true;
+    if (getStoredMemberByEmail(normalizedEmail)) return true;
+
+    const firebaseMember = await findMemberByEmail(normalizedEmail);
+    return Boolean(firebaseMember);
+}
+
+async function authenticateUser(email, password, role) {
+    const normalizedEmail = normalizeEmail(email);
+
+    if (role === 'admin') {
+        if (
+            normalizedEmail === DEMO_ADMIN_CREDENTIALS.email &&
+            password === DEMO_ADMIN_CREDENTIALS.password
+        ) {
+            return { email: DEMO_ADMIN_CREDENTIALS.email, role: 'admin', name: 'Admin' };
+        }
+        throw new Error('Invalid admin credentials');
+    }
+
+    if (role !== 'member') {
+        throw new Error('Invalid role selected');
+    }
+
+    if (
+        normalizedEmail === normalizeEmail(DEMO_MEMBER_PROFILE.email) &&
+        password === DEMO_MEMBER_PROFILE.password
+    ) {
+        return {
+            email: normalizeEmail(DEMO_MEMBER_PROFILE.email),
+            role: 'member',
+            name: DEMO_MEMBER_PROFILE.name
+        };
+    }
+
+    const firebaseMember = await findMemberByEmail(normalizedEmail);
+    if (firebaseMember && firebaseMember.password === password) {
+        upsertStoredMemberCredential(firebaseMember);
+        upsertStoredMemberProfile(firebaseMember);
+        return {
+            email: normalizedEmail,
+            role: 'member',
+            name: firebaseMember.name || 'Member'
+        };
+    }
+
+    const storedMember = getStoredMemberByEmail(normalizedEmail);
+    if (storedMember && storedMember.password === password) {
+        return { email: normalizedEmail, role: 'member', name: storedMember.name || 'Member' };
+    }
+
+    throw new Error('Invalid member credentials');
+}
+
+async function persistRegisteredMember(memberData) {
+    let savedToFirestore = false;
+
+    try {
+        await db.collection('members').add(memberData);
+        savedToFirestore = true;
+        logAction(`Registered member saved to Firestore: ${memberData.email}`, 'success');
+    } catch (error) {
+        logAction(`Firestore save skipped: ${error.message}`, 'warning');
+    }
+
+    upsertStoredMemberCredential(memberData);
+    upsertStoredMemberProfile(memberData);
+    return savedToFirestore;
+}
+
+function toggleRegistrationMode(enableRegistration) {
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const authSwitch = document.getElementById('auth-switch');
+    const demoCredentials = document.querySelector('.demo-credentials');
+
+    if (!loginForm || !registerForm) return;
+
+    loginForm.style.display = enableRegistration ? 'none' : 'flex';
+    registerForm.classList.toggle('active', enableRegistration);
+
+    if (authSwitch) authSwitch.style.display = enableRegistration ? 'none' : 'flex';
+    if (demoCredentials) demoCredentials.style.display = enableRegistration ? 'none' : 'block';
+
+    const loginMessage = document.getElementById('login-message');
+    if (loginMessage) {
+        loginMessage.textContent = '';
+        loginMessage.className = 'login-message';
+    }
+}
 
 // Enhanced Logging function with better formatting
 function logAction(action, type = 'info') {
@@ -172,15 +480,28 @@ function setRole(role) {
 
 // Enhanced Login with better error handling and validation
 document.addEventListener('DOMContentLoaded', () => {
+    ensureDemoMemberSeeded();
+
     const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const showRegisterBtn = document.getElementById('show-register-btn');
+    const cancelRegisterBtn = document.getElementById('cancel-register-btn');
+
+    if (showRegisterBtn) {
+        showRegisterBtn.addEventListener('click', () => toggleRegistrationMode(true));
+    }
+
+    if (cancelRegisterBtn) {
+        cancelRegisterBtn.addEventListener('click', () => toggleRegistrationMode(false));
+    }
+
     if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             
-            const email = document.getElementById('email').value.trim();
+            const email = normalizeEmail(document.getElementById('email').value);
             const password = document.getElementById('password').value;
             const loginBtn = document.querySelector('.login-btn');
-            const loginMessage = document.getElementById('login-message');
             
             // Validation
             if (!email || !password) {
@@ -198,29 +519,19 @@ document.addEventListener('DOMContentLoaded', () => {
             loginBtn.disabled = true;
             
             try {
-                // Demo login logic (replace with actual Firebase auth)
-                if (currentRole === 'admin' && email === 'admin@gym.com' && password === 'admin123') {
-                    currentUser = { email, role: 'admin' };
-                    showLoginMessage('Login successful! Redirecting...', 'success');
-                    logAction(`Admin logged in: ${email}`, 'success');
-                    
-                    setTimeout(() => {
-                        showSection('admin-dashboard');
-                        showToast('Welcome back, Admin!', 'success');
-                    }, 1500);
-                } else if (currentRole === 'member' && email === 'member@gym.com' && password === 'member123') {
-                    currentUser = { email, role: 'member' };
-                    showLoginMessage('Login successful! Redirecting...', 'success');
-                    logAction(`Member logged in: ${email}`, 'success');
-                    
-                    setTimeout(() => {
-                        showSection('user-dashboard');
-                        showToast('Welcome back!', 'success');
-                    }, 1500);
-                } else {
-                    throw new Error('Invalid credentials');
-                }
-                
+                currentUser = await authenticateUser(email, password, currentRole);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                showLoginMessage('Login successful! Redirecting...', 'success');
+                logAction(`${currentUser.role} logged in: ${currentUser.email}`, 'success');
+
+                setTimeout(() => {
+                    const dashboard = currentUser.role === 'admin' ? 'admin-dashboard' : 'user-dashboard';
+                    const welcomeMessage = currentUser.role === 'admin'
+                        ? 'Welcome back, Admin!'
+                        : `Welcome back, ${currentUser.name || 'Member'}!`;
+                    showSection(dashboard);
+                    showToast(welcomeMessage, 'success');
+                }, 1000);
             } catch (error) {
                 showLoginMessage('Invalid credentials. Please try again.', 'error');
                 logAction(`Login failed: ${error.message}`, 'error');
@@ -231,6 +542,77 @@ document.addEventListener('DOMContentLoaded', () => {
                     loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
                     loginBtn.disabled = false;
                 }, 1000);
+            }
+        });
+    }
+
+    if (registerForm) {
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('register-name')?.value?.trim() || '';
+            const email = normalizeEmail(document.getElementById('register-email')?.value || '');
+            const phone = document.getElementById('register-phone')?.value?.trim() || '';
+            const password = document.getElementById('register-password')?.value || '';
+            const confirmPassword = document.getElementById('register-confirm-password')?.value || '';
+
+            if (!name || !email || !phone || !password || !confirmPassword) {
+                showLoginMessage('Please complete all registration fields.', 'error');
+                return;
+            }
+
+            if (!isValidEmail(email)) {
+                showLoginMessage('Please enter a valid registration email.', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showLoginMessage('Password must be at least 6 characters long.', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showLoginMessage('Passwords do not match.', 'error');
+                return;
+            }
+
+            const registerBtn = registerForm.querySelector('.register-btn');
+            const originalButtonText = registerBtn?.innerHTML || '';
+            if (registerBtn) {
+                registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+                registerBtn.disabled = true;
+            }
+
+            try {
+                const exists = await memberAccountExists(email);
+                if (exists) {
+                    throw new Error('An account with this email already exists.');
+                }
+
+                const memberData = buildRegisteredMemberData({ name, email, phone, password });
+                await persistRegisteredMember(memberData);
+
+                showLoginMessage('Registration successful. You can now sign in as Member.', 'success');
+                showToast('Member account created successfully.', 'success');
+                logAction(`Member registered: ${email}`, 'success');
+
+                registerForm.reset();
+                toggleRegistrationMode(false);
+                setRole('member');
+
+                const loginEmail = document.getElementById('email');
+                const loginPassword = document.getElementById('password');
+                if (loginEmail) loginEmail.value = email;
+                if (loginPassword) loginPassword.value = '';
+            } catch (error) {
+                showLoginMessage(error.message || 'Registration failed. Please try again.', 'error');
+                showToast(error.message || 'Registration failed. Please try again.', 'error');
+                logAction(`Registration failed: ${error.message}`, 'error');
+            } finally {
+                if (registerBtn) {
+                    registerBtn.innerHTML = originalButtonText;
+                    registerBtn.disabled = false;
+                }
             }
         });
     }
@@ -295,6 +677,7 @@ async function loadDashboard(dashboardType) {
                 loadPlanAmounts()
             ]);
             setupUserEventListeners();
+            showUserSection('dashboard');
             showToast('User dashboard loaded successfully', 'success');
         }
         
@@ -345,6 +728,47 @@ function setupUserEventListeners() {
     const planSelect = document.getElementById('plan-select');
     if (planSelect) {
         planSelect.addEventListener('change', showPlanAmounts);
+    }
+}
+
+function showUserSection(section) {
+    const userSections = document.querySelectorAll('.user-section');
+    if (!userSections.length) return;
+
+    userSections.forEach((sec) => {
+        sec.style.display = 'none';
+    });
+
+    const targetSection = document.getElementById(`${section}-section`);
+    if (targetSection) {
+        targetSection.style.display = 'block';
+    }
+
+    document.querySelectorAll('#user-dashboard .sidebar .nav-link').forEach((link) => {
+        link.classList.remove('active');
+    });
+
+    const activeLink = document.querySelector(`#user-dashboard [onclick="showUserSection('${section}')"]`);
+    if (activeLink) {
+        activeLink.classList.add('active');
+    }
+
+    logAction(`User section switched to: ${section}`);
+}
+
+function toggleFAQ(element) {
+    const faqItem = element.closest('.faq-item');
+    const answer = faqItem?.querySelector('.faq-answer');
+    const icon = element.querySelector('i');
+
+    if (!answer) return;
+
+    const isOpen = faqItem.classList.contains('active');
+    faqItem.classList.toggle('active', !isOpen);
+    answer.style.display = isOpen ? 'none' : 'block';
+
+    if (icon) {
+        icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
     }
 }
 
@@ -1068,32 +1492,142 @@ function importList() {
 // User Functions
 async function loadProfile() {
     if (!currentUser) return;
-    const profileDiv = document.getElementById('profile-details');
+
     try {
-        const querySnapshot = await db.collection('members').where('email', '==', currentUser.email).get();
-        if (!querySnapshot.empty) {
-            const member = querySnapshot.docs[0].data();
-            profileDiv.innerHTML = `
-                <p><strong>Name:</strong> ${member.name}</p>
-                <p><strong>Email:</strong> ${member.email}</p>
-                <p><strong>Plan:</strong> ${member.plan}</p>
-            `;
+        const member = await getMemberProfile(currentUser.email);
+        if (!member) return;
+
+        upsertStoredMemberProfile(member);
+        upsertStoredMemberCredential(member);
+
+        const name = member.name || currentUser.name || 'Member';
+        const email = normalizeEmail(member.email || currentUser.email);
+        const plan = member.plan || 'Basic';
+        const expiryDate = toDate(member.expiryDate);
+        const isExpired = expiryDate ? expiryDate < new Date() : false;
+        const status = isExpired ? 'expired' : (member.status || 'active');
+
+        const userNameEl = document.getElementById('user-name');
+        if (userNameEl) userNameEl.textContent = name;
+
+        const userEmailEl = document.getElementById('user-email');
+        if (userEmailEl) userEmailEl.textContent = email;
+
+        const planBadgeEl = document.getElementById('user-plan-badge');
+        if (planBadgeEl) {
+            planBadgeEl.textContent = `${plan} Member`;
+            planBadgeEl.className = 'plan-badge';
+            planBadgeEl.classList.add(String(plan).toLowerCase());
         }
+
+        const statusEl = document.getElementById('membership-status');
+        if (statusEl) {
+            statusEl.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+            statusEl.className = `status-value ${status}`;
+        }
+
+        const expiryDateEl = document.getElementById('expiry-date');
+        if (expiryDateEl) expiryDateEl.textContent = formatDisplayDate(expiryDate);
+
+        const daysRemainingEl = document.getElementById('days-remaining');
+        if (daysRemainingEl) daysRemainingEl.textContent = getDaysRemainingText(expiryDate);
+
+        const profileNameEl = document.getElementById('profile-name');
+        if (profileNameEl) profileNameEl.value = name;
+
+        const profileEmailEl = document.getElementById('profile-email');
+        if (profileEmailEl) profileEmailEl.value = email;
+
+        const profilePhoneEl = document.getElementById('profile-phone');
+        if (profilePhoneEl) profilePhoneEl.value = member.phone || '';
+
+        const profileDobEl = document.getElementById('profile-dob');
+        if (profileDobEl) profileDobEl.value = member.dob || '';
+
+        const profileAddressEl = document.getElementById('profile-address');
+        if (profileAddressEl) profileAddressEl.value = member.address || '';
+
+        const emergencyNameEl = document.getElementById('emergency-name');
+        if (emergencyNameEl) emergencyNameEl.value = member.emergencyContact || '';
+
+        const emergencyPhoneEl = document.getElementById('emergency-phone');
+        if (emergencyPhoneEl) emergencyPhoneEl.value = member.phone || '';
     } catch (error) {
         console.error('Error loading profile:', error);
     }
 }
 
-async function loadBills() {
-    const billsDiv = document.getElementById('bills-list');
-    // Mock bills data
-    const bills = [
-        { month: 'January', status: 'Paid' },
-        { month: 'February', status: 'Unpaid' },
-        { month: 'March', status: 'Paid' }
-    ];
+function renderUserBills(bills, container) {
+    if (!container) return;
 
-    billsDiv.innerHTML = bills.map(bill => `<p>${bill.month}: ${bill.status}</p>`).join('');
+    if (!Array.isArray(bills) || bills.length === 0) {
+        container.innerHTML = '<p class="no-bill-data">No billing records available.</p>';
+        return;
+    }
+
+    container.innerHTML = bills.map((bill, index) => {
+        const amount = bill.amount || bill.price || 0;
+        const planName = bill.plan || 'Membership';
+        const status = (bill.status || 'paid').toLowerCase();
+        const billDate = formatDisplayDate(bill.billDate || bill.createdAt || bill.lastPayment);
+        const billNumber = bill.billNumber || `REG-${index + 1}`;
+
+        return `
+            <div class="payment-item">
+                <div class="payment-info">
+                    <h4>${planName}</h4>
+                    <p>Payment ID: #${billNumber}</p>
+                </div>
+                <div class="payment-details">
+                    <span class="payment-amount">Rs${Number(amount).toLocaleString()}</span>
+                    <span class="payment-date">${billDate}</span>
+                    <span class="payment-status ${status}">${status.toUpperCase()}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function loadBills() {
+    if (!currentUser) return;
+
+    const billsDiv = document.querySelector('.payment-history') || document.getElementById('bills-list');
+    if (!billsDiv) return;
+
+    let bills = [];
+
+    try {
+        const querySnapshot = await db.collection('bills')
+            .where('memberEmail', '==', normalizeEmail(currentUser.email))
+            .get();
+
+        querySnapshot.forEach((doc) => {
+            bills.push({ id: doc.id, ...doc.data() });
+        });
+    } catch (error) {
+        logAction(`Using fallback bills: ${error.message}`, 'warning');
+    }
+
+    if (bills.length === 0) {
+        const storedProfile = getStoredMemberProfileByEmail(currentUser.email);
+        if (storedProfile) {
+            bills = [{
+                plan: `${storedProfile.plan || 'Basic'} Membership`,
+                amount: storedProfile.price || 0,
+                status: 'paid',
+                billDate: storedProfile.lastPayment || new Date(),
+                billNumber: `LOCAL-${Date.now()}`
+            }];
+        }
+    }
+
+    bills.sort((a, b) => {
+        const first = toDate(a.billDate || a.createdAt || a.lastPayment);
+        const second = toDate(b.billDate || b.createdAt || b.lastPayment);
+        return (second?.getTime() || 0) - (first?.getTime() || 0);
+    });
+
+    renderUserBills(bills, billsDiv);
 }
 
 // Search Function
@@ -1166,16 +1700,32 @@ function addExportBill() {
 // User Functions
 async function loadPlanAmounts() {
     if (!currentUser) return;
+
     const planSelect = document.getElementById('plan-select');
     const planAmountsDiv = document.getElementById('plan-amounts');
+    if (!planSelect && !planAmountsDiv) return;
 
     try {
-        const querySnapshot = await db.collection('members').where('email', '==', currentUser.email).get();
-        if (!querySnapshot.empty) {
-            const member = querySnapshot.docs[0].data();
-            const planAmounts = member.planAmounts || {};
-            planSelect.value = member.plan;
-            showPlanAmounts();
+        const member = await getMemberProfile(currentUser.email);
+        if (!member) return;
+
+        const planAmounts = member.planAmounts || { ...DEFAULT_PLAN_AMOUNTS };
+
+        if (planSelect && member.plan) {
+            const hasMatchingOption = Array.from(planSelect.options)
+                .some((option) => option.value === member.plan);
+            if (hasMatchingOption) {
+                planSelect.value = member.plan;
+            }
+        }
+
+        if (planAmountsDiv) {
+            planAmountsDiv.innerHTML = `
+                <p>1 Month: Rs${planAmounts['1month'] || 0}</p>
+                <p>3 Months: Rs${planAmounts['3month'] || 0}</p>
+                <p>6 Months: Rs${planAmounts['6month'] || 0}</p>
+                <p>12 Months: Rs${planAmounts['12month'] || 0}</p>
+            `;
         }
     } catch (error) {
         console.error('Error loading plan amounts:', error);
@@ -1217,6 +1767,46 @@ async function updatePlan() {
             alert('Plan updated successfully!');
             loadProfile();
         }
+    } catch (error) {
+        console.error('Error updating plan:', error);
+    }
+}
+
+// Override legacy handlers with resilient user-plan behavior.
+function showPlanAmounts() {
+    loadPlanAmounts();
+}
+
+async function updatePlan() {
+    if (!currentUser) return;
+
+    const planSelect = document.getElementById('plan-select');
+    if (!planSelect) {
+        showToast('Plan update is unavailable in this view.', 'warning');
+        return;
+    }
+
+    const newPlan = planSelect.value;
+    if (!newPlan) {
+        showToast('Please choose a plan first.', 'warning');
+        return;
+    }
+
+    try {
+        const firebaseMember = await findMemberByEmail(currentUser.email);
+        if (firebaseMember?.id) {
+            await db.collection('members').doc(firebaseMember.id).update({ plan: newPlan });
+        }
+
+        const storedProfile = getStoredMemberProfileByEmail(currentUser.email) || {
+            email: currentUser.email,
+            name: currentUser.name || 'Member'
+        };
+        upsertStoredMemberProfile({ ...storedProfile, plan: newPlan });
+
+        logAction(`Plan updated to ${newPlan}`);
+        alert('Plan updated successfully!');
+        await loadProfile();
     } catch (error) {
         console.error('Error updating plan:', error);
     }

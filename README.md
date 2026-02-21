@@ -48,8 +48,20 @@ The application includes hardcoded demo credentials for testing purposes:
 
 **Admin Login:**
 *   **Email:** `admin@gym.com`
-*   **Password:** `123456789`
+*   **Password:** `admin123`
 *   **Role Selection:** Ensure "Admin" is selected.
+
+**Member Login:**
+*   **Email:** `member@gym.com`
+*   **Password:** `member123`
+*   **Role Selection:** Ensure "Member" is selected.
+
+### Member Registration
+
+New members can register from the Login section:
+*   Click **Create Account** under the login form.
+*   Complete the registration form and submit.
+*   Sign in as **Member** using the newly created credentials.
 
 ### Keyboard Shortcuts
 *   `Ctrl/Cmd + K`: Open Search
